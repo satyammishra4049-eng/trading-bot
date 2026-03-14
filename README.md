@@ -195,7 +195,7 @@ Each log entry includes: timestamp, level, module, function, line number, and me
 3. **Supported Symbols** – The bot validates against a predefined list of 10 popular trading pairs (BTCUSDT, ETHUSDT, etc.). This list can be extended in `bot/validators.py`.
 4. **Time-in-Force** – LIMIT and STOP_LIMIT orders use GTC (Good-Til-Cancelled) by default.
 5. **Quantity Precision** – The bot sends quantities as provided. For production use, you'd want to query exchange info for step sizes and precision rules.
-6. **python-binance Library** – Uses the `python-binance` library for API communication (not raw REST calls).
+6. **REST API Communication** – Uses direct `requests` calls with HMAC-SHA256 signing instead of the `python-binance` package because its native testnet support for futures is incomplete.
 
 ---
 
