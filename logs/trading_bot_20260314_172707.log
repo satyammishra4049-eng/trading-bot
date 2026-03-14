@@ -1,0 +1,34 @@
+2026-03-14 17:27:07 | INFO     | trading_bot.setup_logging:54 | Logging initialised  →  logs\trading_bot_20260314_172707.log
+2026-03-14 17:27:07 | DEBUG    | trading_bot.__init__:59 | Initialising Binance Futures Testnet client (direct REST)…
+2026-03-14 17:27:07 | INFO     | trading_bot.__init__:60 | Binance Futures Testnet client ready.
+2026-03-14 17:27:07 | DEBUG    | trading_bot.place_order:54 | Validated parameters: {'symbol': 'BTCUSDT', 'side': 'BUY', 'order_type': 'MARKET', 'quantity': 0.001, 'price': None, 'stop_price': None}
+2026-03-14 17:27:07 | INFO     | trading_bot.place_market_order:146 | Placing MARKET BUY order: BTCUSDT qty=0.001
+2026-03-14 17:27:07 | DEBUG    | trading_bot._request:99 | API POST https://testnet.binancefuture.com/fapi/v1/order params={'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'MARKET', 'quantity': 0.001, 'timestamp': 1773489427159, 'signature': '7764c8b11e8e1704196710a539dcaadbab570c12d7d61c17d9fe31091a7d2882'}
+2026-03-14 17:27:07 | DEBUG    | trading_bot._request:111 | API response [401] ← {"code":-2015,"msg":"Invalid API-key, IP, or permissions for action"}
+2026-03-14 17:27:07 | ERROR    | trading_bot.place_market_order:164 | Binance API error on MARKET order: [-2015] Invalid API-key, IP, or permissions for action
+2026-03-14 17:27:07 | ERROR    | trading_bot._execute_order:151 | Order failed with exception: APIError(code=-2015): Invalid API-key, IP, or permissions for action
+Traceback (most recent call last):
+  File "C:\Users\satya\OneDrive\Desktop\Python Trading Bot\cli.py", line 126, in _execute_order
+    result = manager.place_order(
+        symbol=symbol,
+    ...<4 lines>...
+        stop_price=stop_price,
+    )
+  File "C:\Users\satya\OneDrive\Desktop\Python Trading Bot\bot\orders.py", line 58, in place_order
+    response = self._dispatch(params)
+  File "C:\Users\satya\OneDrive\Desktop\Python Trading Bot\bot\orders.py", line 88, in _dispatch
+    return self.client.place_market_order(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        symbol=params["symbol"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        side=params["side"],
+        ^^^^^^^^^^^^^^^^^^^^
+        quantity=params["quantity"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\satya\OneDrive\Desktop\Python Trading Bot\bot\client.py", line 157, in place_market_order
+    response = self._request("POST", "/fapi/v1/order", params)
+  File "C:\Users\satya\OneDrive\Desktop\Python Trading Bot\bot\client.py", line 120, in _request
+    raise BinanceAPIError(code, msg)
+bot.client.BinanceAPIError: APIError(code=-2015): Invalid API-key, IP, or permissions for action
