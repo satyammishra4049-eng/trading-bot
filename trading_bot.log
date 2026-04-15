@@ -1,0 +1,8 @@
+2026-04-15 20:06:54 | INFO     | trading_bot.setup_logging:47 | Logging initialised  →  trading_bot.log
+2026-04-15 20:07:04 | INFO     | trading_bot.setup_logging:47 | Logging initialised  →  trading_bot.log
+2026-04-15 20:07:16 | INFO     | trading_bot.setup_logging:47 | Logging initialised  →  trading_bot.log
+2026-04-15 20:07:19 | INFO     | trading_bot.__init__:31 | Binance Futures Testnet client ready.
+2026-04-15 20:07:19 | DEBUG    | trading_bot.place_order:52 | Validated parameters: {'symbol': 'BTCUSDT', 'side': 'BUY', 'order_type': 'MARKET', 'quantity': 0.001, 'price': None}
+2026-04-15 20:07:19 | INFO     | trading_bot.place_order:35 | Placing MARKET BUY order: BTCUSDT qty=0.001 price=None
+2026-04-15 20:07:20 | ERROR    | trading_bot.place_order:61 | Order failed: APIError(code=-2015): Invalid API-key, IP, or permissions for action
+2026-04-15 20:32:11 | INFO     | trading_bot.setup_logging:47 | Logging initialised  →  trading_bot.log

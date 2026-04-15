@@ -8,7 +8,7 @@ delegates to the client, and formats the response for display.
 import logging
 from typing import Optional
 
-from bot.client import BinanceTestnetClient, BinanceAPIError
+from bot.client import BinanceTestnetClient
 from bot.validators import validate_all
 
 logger = logging.getLogger("trading_bot")
@@ -30,7 +30,6 @@ class OrderManager:
         order_type: str,
         quantity: float,
         price: Optional[float] = None,
-        stop_price: Optional[float] = None,
     ) -> dict:
         """
         Validate inputs and place an order.
@@ -40,7 +39,7 @@ class OrderManager:
 
         Raises:
             ValueError  – invalid input
-            BinanceAPIException / BinanceRequestException – API errors
+            Exception – API errors
         """
         # 1. Validate
         params = validate_all(
@@ -49,13 +48,18 @@ class OrderManager:
             order_type=order_type,
             quantity=quantity,
             price=price,
-            stop_price=stop_price,
         )
         logger.debug("Validated parameters: %s", params)
 
-        # 2. Dispatch to the correct client method
+        # 2. Place order
         request_summary = self._build_request_summary(params)
-        response = self._dispatch(params)
+        response = self.client.place_order(
+            symbol=params["symbol"],
+            side=params["side"],
+            order_type=params["order_type"],
+            quantity=params["quantity"],
+            price=params["price"],
+        )
 
         return {
             "request": request_summary,
@@ -76,59 +80,14 @@ class OrderManager:
         }
         if params.get("price"):
             summary["price"] = params["price"]
-        if params.get("stop_price"):
-            summary["stopPrice"] = params["stop_price"]
         return summary
 
-    def _dispatch(self, params: dict) -> dict:
-        """Route to the appropriate client method."""
-        otype = params["order_type"]
-
-        if otype == "MARKET":
-            return self.client.place_market_order(
-                symbol=params["symbol"],
-                side=params["side"],
-                quantity=params["quantity"],
-            )
-        elif otype == "LIMIT":
-            return self.client.place_limit_order(
-                symbol=params["symbol"],
-                side=params["side"],
-                quantity=params["quantity"],
-                price=params["price"],
-            )
-        elif otype == "STOP_LIMIT":
-            return self.client.place_stop_limit_order(
-                symbol=params["symbol"],
-                side=params["side"],
-                quantity=params["quantity"],
-                price=params["price"],
-                stop_price=params["stop_price"],
-            )
-        else:
-            raise ValueError(f"Unhandled order type: {otype}")
-
-    # ------------------------------------------------------------------
-    # Response formatting
-    # ------------------------------------------------------------------
     @staticmethod
-    def format_response(result: dict) -> dict:
-        """
-        Extract the key fields from a raw API response for display.
-
-        Returns a dict with: orderId, status, symbol, side, type,
-        origQty, executedQty, avgPrice, price, stopPrice.
-        """
-        resp = result.get("response", {})
+    def format_response(response: dict) -> dict:
+        """Format the API response for display."""
         return {
-            "orderId": resp.get("orderId"),
-            "status": resp.get("status"),
-            "symbol": resp.get("symbol"),
-            "side": resp.get("side"),
-            "type": resp.get("type"),
-            "origQty": resp.get("origQty"),
-            "executedQty": resp.get("executedQty"),
-            "avgPrice": resp.get("avgPrice", "N/A"),
-            "price": resp.get("price", "N/A"),
-            "stopPrice": resp.get("stopPrice", "N/A"),
+            "orderId": response.get("orderId"),
+            "status": response.get("status"),
+            "executedQty": response.get("executedQty"),
+            "avgPrice": response.get("avgPrice"),
         }

@@ -15,7 +15,7 @@ SUPPORTED_SYMBOLS = [
 ]
 
 VALID_SIDES = ("BUY", "SELL")
-VALID_ORDER_TYPES = ("MARKET", "LIMIT", "STOP_LIMIT")
+VALID_ORDER_TYPES = ("MARKET", "LIMIT")
 
 
 def validate_symbol(symbol: str) -> str:
@@ -61,29 +61,15 @@ def validate_price(price: Optional[float], order_type: str) -> Optional[float]:
     """
     Validate the price parameter.
 
-    - Required and must be positive for LIMIT and STOP_LIMIT orders.
+    - Required and must be positive for LIMIT orders.
     - Ignored for MARKET orders.
     """
-    if order_type in ("LIMIT", "STOP_LIMIT"):
+    if order_type == "LIMIT":
         if price is None or price <= 0:
             raise ValueError(
                 f"A positive price is required for {order_type} orders."
             )
     return price
-
-
-def validate_stop_price(stop_price: Optional[float], order_type: str) -> Optional[float]:
-    """
-    Validate the stop price parameter.
-
-    Required and must be positive for STOP_LIMIT orders only.
-    """
-    if order_type == "STOP_LIMIT":
-        if stop_price is None or stop_price <= 0:
-            raise ValueError(
-                "A positive stop price is required for STOP_LIMIT orders."
-            )
-    return stop_price
 
 
 def validate_all(
@@ -92,7 +78,6 @@ def validate_all(
     order_type: str,
     quantity: float,
     price: Optional[float] = None,
-    stop_price: Optional[float] = None,
 ) -> dict:
     """
     Run every validator and return a cleaned parameter dict.
@@ -104,7 +89,6 @@ def validate_all(
     cleaned_type = validate_order_type(order_type)
     cleaned_qty = validate_quantity(quantity)
     cleaned_price = validate_price(price, cleaned_type)
-    cleaned_stop = validate_stop_price(stop_price, cleaned_type)
 
     return {
         "symbol": cleaned_symbol,
@@ -112,5 +96,4 @@ def validate_all(
         "order_type": cleaned_type,
         "quantity": cleaned_qty,
         "price": cleaned_price,
-        "stop_price": cleaned_stop,
     }

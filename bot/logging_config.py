@@ -3,26 +3,20 @@ Logging configuration for the trading bot.
 
 Sets up dual logging:
   - Console: INFO level with concise formatting
-  - File: DEBUG level with detailed formatting (logs/trading_bot.log)
+  - File: DEBUG level with detailed formatting (trading_bot.log)
 """
 
 import logging
 import os
-from datetime import datetime
 
 
-def setup_logging(log_dir: str = "logs") -> logging.Logger:
+def setup_logging() -> logging.Logger:
     """
     Configure and return the application logger.
-
-    Args:
-        log_dir: Directory to store log files.
 
     Returns:
         Configured logger instance.
     """
-    os.makedirs(log_dir, exist_ok=True)
-
     logger = logging.getLogger("trading_bot")
     logger.setLevel(logging.DEBUG)
 
@@ -31,8 +25,7 @@ def setup_logging(log_dir: str = "logs") -> logging.Logger:
         return logger
 
     # --- File handler (DEBUG level - captures everything) ---
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    log_file = os.path.join(log_dir, f"trading_bot_{timestamp}.log")
+    log_file = "trading_bot.log"
 
     file_handler = logging.FileHandler(log_file, encoding="utf-8")
     file_handler.setLevel(logging.DEBUG)
